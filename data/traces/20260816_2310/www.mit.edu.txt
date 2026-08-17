@@ -1,0 +1,23 @@
+﻿# host: www.mit.edu
+# when: 16-08-2026 23:11:38
+# from: Hostel room - pipeline validation run, 16-08 night  gw=10.184.0.1
+# resolved: 2600:140f:4:1b9::255e
+
+
+Tracing route to e9566.dscb.akamaiedge.net [2600:140f:4:1b9::255e]
+over a maximum of 20 hops:
+
+  1     2 ms     6 ms     5 ms  2001:df4:e000:3fd2:361b:2dff:fe9e:6fbf 
+  2     8 ms    14 ms    12 ms  fe80::b60c:25ff:fee0:4011 
+  3     2 ms     3 ms     2 ms  2405:8a00:a:2::c6 
+  4     5 ms     *        4 ms  2405:8a00:a:2::c5 
+  5     *        *        *     Request timed out.
+  6     *        *        *     Request timed out.
+  7     4 ms     3 ms     4 ms  2404:a800:1a00:209::2c9 
+  8    32 ms    31 ms    31 ms  2404:a800::168 
+  9    43 ms    45 ms    43 ms  2600:1488:4180:207::a 
+ 10    81 ms    64 ms    83 ms  2600:1488:4180:203::b 
+ 11    89 ms    64 ms     *     2600:140f:4:1b9::255e 
+ 12    75 ms    68 ms    57 ms  2600:140f:4:1b9::255e 
+
+Trace complete.

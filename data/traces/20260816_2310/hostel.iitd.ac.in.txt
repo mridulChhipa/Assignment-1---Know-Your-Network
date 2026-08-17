@@ -1,0 +1,6 @@
+﻿# host: hostel.iitd.ac.in
+# when: 16-08-2026 23:11:09
+# from: Hostel room - pipeline validation run, 16-08 night  gw=10.184.0.1
+# resolved: DNS RESOLUTION FAILED
+
+tracert not run: name does not resolve

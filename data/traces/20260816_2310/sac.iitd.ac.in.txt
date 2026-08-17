@@ -1,0 +1,14 @@
+﻿# host: sac.iitd.ac.in
+# when: 16-08-2026 23:11:09
+# from: Hostel room - pipeline validation run, 16-08 night  gw=10.184.0.1
+# resolved: 2001:df4:e000:29::213
+
+
+Tracing route to sac.iitd.ac.in [2001:df4:e000:29::213]
+over a maximum of 20 hops:
+
+  1     3 ms     2 ms     2 ms  2001:df4:e000:3fd2:361b:2dff:fe9e:6fbf 
+  2     3 ms     2 ms     4 ms  2001:df4:e000:26::23 
+  3     2 ms     2 ms     2 ms  2001:df4:e000:29::213 
+
+Trace complete.

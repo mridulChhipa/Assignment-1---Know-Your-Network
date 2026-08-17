@@ -1,0 +1,31 @@
+﻿# host: www.iitb.ac.in
+# when: 16-08-2026 23:11:16
+# from: Hostel room - pipeline validation run, 16-08 night  gw=10.184.0.1
+# resolved: 103.21.124.133
+
+
+Tracing route to www.iitb.ac.in [103.21.124.133]
+over a maximum of 20 hops:
+
+  1     1 ms     1 ms     1 ms  10.184.0.13 
+  2     2 ms     1 ms     1 ms  10.255.109.100 
+  3     3 ms     2 ms     2 ms  10.255.107.3 
+  4     3 ms     2 ms     3 ms  10.119.233.65 
+  5     5 ms     6 ms     5 ms  10.1.207.69 
+  6     5 ms     4 ms     4 ms  10.1.207.122 
+  7     4 ms     4 ms     4 ms  10.120.123.118 
+  8    58 ms    59 ms    59 ms  10.1.207.121 
+  9    59 ms    58 ms     *     10.1.200.137 
+ 10    57 ms    56 ms    55 ms  10.255.238.122 
+ 11    54 ms    56 ms    55 ms  10.119.249.49 
+ 12    55 ms    55 ms    55 ms  10.119.249.50 
+ 13    57 ms    58 ms     *     10.10.10.1 
+ 14     *        *        *     Request timed out.
+ 15     *        *        *     Request timed out.
+ 16     *        *        *     Request timed out.
+ 17     *        *        *     Request timed out.
+ 18     *        *        *     Request timed out.
+ 19     *        *        *     Request timed out.
+ 20     *        *        *     Request timed out.
+
+Trace complete.

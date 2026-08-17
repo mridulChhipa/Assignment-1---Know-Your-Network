@@ -1,0 +1,31 @@
+﻿# host: webmail.iitd.ac.in
+# when: 16-08-2026 23:10:26
+# from: Hostel room - pipeline validation run, 16-08 night  gw=10.184.0.1
+# resolved: 2001:df4:e000:29::125:176
+
+
+Tracing route to webmail.iitd.ac.in [2001:df4:e000:29::125:176]
+over a maximum of 20 hops:
+
+  1     4 ms     4 ms     5 ms  2001:df4:e000:3fd2:361b:2dff:fe9e:6fbf 
+  2     2 ms     2 ms     2 ms  2001:df4:e000:26::23 
+  3     *        *        *     Request timed out.
+  4     *        *        *     Request timed out.
+  5     *        *        *     Request timed out.
+  6     *        *        *     Request timed out.
+  7     *        *        *     Request timed out.
+  8     *        *        *     Request timed out.
+  9     *        *        *     Request timed out.
+ 10     *        *        *     Request timed out.
+ 11     *        *        *     Request timed out.
+ 12     *        *        *     Request timed out.
+ 13     *        *        *     Request timed out.
+ 14     *        *        *     Request timed out.
+ 15     *        *        *     Request timed out.
+ 16     *        *        *     Request timed out.
+ 17     *        *        *     Request timed out.
+ 18     *        *        *     Request timed out.
+ 19     *        *        *     Request timed out.
+ 20     *        *        *     Request timed out.
+
+Trace complete.

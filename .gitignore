@@ -1,0 +1,21 @@
+# Part B captures: large, and they must stay byte-identical to what dumpcap
+# wrote. Keep them on disk (and backed up off-machine), never in git.
+captures/
+*.pcapng
+data/*.pcapng
+
+# Local scratch
+data/setup_test.pcapng
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Report build artefacts
+report/**/*.aux
+report/**/*.log
+report/**/*.out
+report/**/*.toc
+
+# Staging area for the final upload
+submission/
