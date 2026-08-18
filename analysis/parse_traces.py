@@ -34,8 +34,8 @@ MS_RE = re.compile(r"(<?\d+)\s*ms")
 
 
 def parse_trace(path):
-    """Return (host, resolved, [(pos, ip, [rtts]) ...], unresponsive_positions)."""
-    host = resolved = ""
+    """Return (host, resolved, hops, silent, location)."""
+    host = resolved = location = ""
     hops, silent = [], []
     # utf-8-sig, because PowerShell 5.1's Out-File -Encoding utf8 writes a BOM
     # and it lands on the first line - which is the one carrying the hostname.
@@ -46,6 +46,9 @@ def parse_trace(path):
                 continue
             if line.startswith("# resolved:"):
                 resolved = line.split(":", 1)[1].strip()
+                continue
+            if line.startswith("# from:"):
+                location = line.split(":", 1)[1].split("  gw=")[0].strip()
                 continue
             if line.startswith("#"):
                 continue
@@ -62,7 +65,7 @@ def parse_trace(path):
             t = TIMEOUT_RE.match(line)
             if t:
                 silent.append(int(t.group(1)))
-    return host, resolved, hops, silent
+    return host, resolved, hops, silent, location
 
 
 def guess_role(ip, n_traces, total_traces, positions, rtt):
@@ -86,14 +89,21 @@ def guess_role(ip, n_traces, total_traces, positions, rtt):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--dir", required=True, help="a data/traces/<stamp> directory")
+    ap.add_argument("--dir", required=True, nargs="+",
+                    help="one or more data/traces/<stamp> directories; pass every "
+                         "location you surveyed to build one combined topology")
     args = ap.parse_args()
 
-    tdir = args.dir if os.path.isabs(args.dir) else os.path.join(REPO, args.dir)
-    files = sorted(f for f in glob.glob(os.path.join(tdir, "*.txt"))
-                   if not os.path.basename(f).startswith("_"))
+    files = []
+    for d in args.dir:
+        tdir = d if os.path.isabs(d) else os.path.join(REPO, d)
+        got = sorted(f for f in glob.glob(os.path.join(tdir, "*.txt"))
+                     if not os.path.basename(f).startswith("_"))
+        if not got:
+            print("warning: no trace files in %s" % tdir)
+        files.extend(got)
     if not files:
-        raise SystemExit("no trace files in %s" % tdir)
+        raise SystemExit("no trace files found in %s" % ", ".join(args.dir))
 
     appears = defaultdict(list)     # ip -> [(host, pos)]
     rtts = defaultdict(list)        # ip -> [rtt ...]
@@ -102,10 +112,14 @@ def main():
     traces = 0
 
     for path in files:
-        host, resolved, hops, silent = parse_trace(path)
+        host, resolved, hops, silent, location = parse_trace(path)
         if resolved == "DNS RESOLUTION FAILED":
             unresolved.append(host)
             continue
+        # A hop seen from two locations is much stronger evidence than one seen
+        # twice from the same spot, so the trace identity carries the location.
+        if location and len(args.dir) > 1:
+            host = "%s [%s]" % (host, location)
         traces += 1
         for pos, ip, r in hops:
             appears[ip].append((host, pos))

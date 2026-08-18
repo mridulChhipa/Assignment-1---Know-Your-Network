@@ -1,0 +1,11 @@
+1. webmail
+2. moodle
+3. moodlenew
+4. bsw
+5. cse
+6. ldap
+7. hpc
+8. yardi
+9. hospital
+10. library
+11. timetable
