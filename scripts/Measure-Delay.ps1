@@ -61,7 +61,7 @@ switch ($Part) {
         foreach ($k in $targets.Keys) {
             $runs += [pscustomobject]@{ Tag = $k; Host = $targets[$k]; Count = 50; Size = 32 }
         }
-        $budget = 5 * 60 + 60
+        $budget = 5 * 50 * 2 + 90   # worst case: every packet hits the 2s timeout
     }
     'A32' {
         # 30 packets at each size, T1 and T3 only. -l is the ICMP payload;
@@ -71,7 +71,7 @@ switch ($Part) {
                 $runs += [pscustomobject]@{ Tag = $k; Host = $targets[$k]; Count = 30; Size = $size }
             }
         }
-        $budget = 10 * 35 + 60
+        $budget = 10 * 30 * 2 + 90  # worst case: every packet hits the 2s timeout
     }
     'A33' {
         # 5 minutes continuous to T3. Run once at a busy hour, once at a quiet
@@ -84,7 +84,7 @@ switch ($Part) {
 
 Write-Host "Starting ICMP capture (~$budget s) -> $pcap" -ForegroundColor Green
 $capProc = Start-Process -FilePath $dumpcap `
-    -ArgumentList @('-i', "$Iface", '-f', 'icmp', '-a', "duration:$budget", '-w', "`"$pcap`"") `
+    -ArgumentList @('-i', "$Iface", '-f', 'icmp or icmp6', '-a', "duration:$budget", '-w', "`"$pcap`"") `
     -PassThru -WindowStyle Minimized
 Start-Sleep -Seconds 3
 if ($capProc.HasExited) { throw "dumpcap exited immediately - run this shell as Administrator." }
@@ -96,21 +96,31 @@ foreach ($run in $runs) {
     $line = "`n===== $($run.Tag) $($run.Host)  count=$($run.Count) size=$($run.Size) =====`n"
     Write-Host $line.Trim() -ForegroundColor Yellow
     $line | Out-File $txt -Append -Encoding utf8
+    # -4 forces IPv4: www.mit.edu and www.google.com resolve to AAAA here, and
+    # the v6 path is both a different route and invisible to an 'icmp' filter.
     # -l payload size, -w 2000 ms timeout so a lost packet does not stall the run
-    & ping -n $run.Count -l $run.Size -w 2000 $run.Host 2>&1 | Tee-Object -Variable out | Out-Null
+    & ping -4 -n $run.Count -l $run.Size -w 2000 $run.Host 2>&1 | Tee-Object -Variable out | Out-Null
     $out | Out-File $txt -Append -Encoding utf8
     $out | Select-Object -Last 4 | ForEach-Object { Write-Host "  $_" }
 }
 
-Write-Host "`nPings done, letting the capture drain ..." -ForegroundColor Green
-while (-not $capProc.HasExited) { Start-Sleep -Seconds 5 }
+# The duration budget is a worst-case safety net, not a target. Once the pings
+# are finished there is nothing left to record, so drain briefly and stop -
+# otherwise a 4-minute measurement costs you 10 minutes of waiting.
+Write-Host "`nPings done, draining the capture ..." -ForegroundColor Green
+Start-Sleep -Seconds 5
+if (-not $capProc.HasExited) {
+    Stop-Process -Id $capProc.Id -ErrorAction SilentlyContinue
+    $capProc | Wait-Process -Timeout 20 -ErrorAction SilentlyContinue
+}
 
 # Extract true RTTs --------------------------------------------------------
 
 $csv = Join-Path $outDir "$tag.csv"
 Write-Host "Extracting icmp.resptime -> $csv" -ForegroundColor Green
 'frame,time_epoch,src,dst,ttl,frame_len,icmp_data_len,resptime_ms' | Out-File $csv -Encoding utf8
-& $tshark -r $pcap -Y 'icmp.type==0' -T fields -E separator=, `
+# separator=, must be quoted: PowerShell reads a bare comma as the array operator
+& $tshark -r $pcap -Y 'icmp.type==0' -T fields -E 'separator=,' `
     -e frame.number -e frame.time_epoch -e ip.src -e ip.dst -e ip.ttl `
     -e frame.len -e data.len -e icmp.resptime | Out-File $csv -Append -Encoding utf8
 

@@ -54,7 +54,8 @@ def load(pattern):
     """Load every extracted CSV matching a pattern, newest last."""
     rows = []
     for path in sorted(glob.glob(os.path.join(REPO, "data", "delay", pattern))):
-        with open(path, encoding="utf-8") as fh:
+        # utf-8-sig: PowerShell's Out-File -Encoding utf8 puts a BOM on the header row
+        with open(path, encoding="utf-8-sig") as fh:
             for row in csv.DictReader(fh):
                 try:
                     row["resptime_ms"] = float(row["resptime_ms"])
